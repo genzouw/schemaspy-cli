@@ -59,6 +59,8 @@ function fetch_jar
     echo "  実際値: ${actual_sha256}" >&2
     exit 1
   fi
+  # mktemp は 0600 で作る。他のユーザーも読めるよう、umask に沿った権限に戻してから配置する
+  chmod '=rw' "${tmp}"
   mv "${tmp}" "${JAR_LIB_DIR}/${name}"
 )
 
