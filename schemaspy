@@ -6,6 +6,9 @@ set -o noclobber
 # 先ほどJARファイルを配置したディレクトリ
 JAR_LIB_DIR=$HOME/local/lib
 
+# SchemaSpy 本体と JDBC ドライバの取得元
+MAVEN_CENTRAL=https://repo1.maven.org/maven2
+
 opts='h:u:p:d:t:'
 
 function usage
@@ -18,6 +21,46 @@ function usage
   echo "  - ..."
   exit 1
 }
+
+function sha256_of
+{
+  # sha256sum が無い環境では shasum で代える
+  if command -v sha256sum > /dev/null; then
+    sha256sum < "$1" | cut -d ' ' -f 1
+  elif command -v shasum > /dev/null; then
+    shasum -a 256 < "$1" | cut -d ' ' -f 1
+  else
+    echo "SHA-256 の計算に sha256sum か shasum が必要です" >&2
+    return 1
+  fi
+}
+
+# JAR_LIB_DIR に jar が無ければ取得し、SHA-256 が期待値と一致したときだけ配置する。
+# 本体をサブシェルにして、一時ファイルを消す trap を呼び出し元に残さない。
+function fetch_jar
+(
+  name="$1"
+  url="$2"
+  expected_sha256="$3"
+
+  if [ -f "${JAR_LIB_DIR}/${name}" ]; then
+    exit 0
+  fi
+
+  # .jar で終わらない名前にして、中断で残っても JAR_LIB_PATH に入らないようにする
+  tmp=$(mktemp "${JAR_LIB_DIR}/.${name}.XXXXXX")
+  trap 'rm -f "${tmp}"' EXIT
+
+  wget -O "${tmp}" "${url}"
+  actual_sha256=$(sha256_of "${tmp}")
+  if [ "${actual_sha256}" != "${expected_sha256}" ]; then
+    echo "${name} の SHA-256 が期待値と一致しないため、配置しません" >&2
+    echo "  期待値: ${expected_sha256}" >&2
+    echo "  実際値: ${actual_sha256}" >&2
+    exit 1
+  fi
+  mv "${tmp}" "${JAR_LIB_DIR}/${name}"
+)
 
 # ここでは "PostgreSQL" に特化させました
 DB_TYPE=""
@@ -69,24 +112,33 @@ fi
   (which dot > /dev/null) || sudo yum install -y 'graphviz*'
   (which wget > /dev/null) || sudo yum install -y 'wget'
 )
-(
-  [ ! -d "${JAR_LIB_DIR}" ] && mkdir -p "${JAR_LIB_DIR}"; cd "${JAR_LIB_DIR}"
+mkdir -p "${JAR_LIB_DIR}"
 
-  [ -f "${JAR_LIB_DIR}/schemaSpy_5.0.0.jar"  ] || wget http://jaist.dl.sourceforge.net/project/schemaspy/schemaspy/SchemaSpy%205.0.0/schemaSpy_5.0.0.jar
+# 後段の JAR_LIB_PATH は名前に schemaSpy を含む jar を除いて組み立てるため、
+# Maven Central の名前（schemaspy-5.0.0.jar）ではなく、この名前で置く
+fetch_jar schemaSpy_5.0.0.jar \
+  "${MAVEN_CENTRAL}/net/sourceforge/schemaspy/schemaspy/5.0.0/schemaspy-5.0.0.jar" \
+  4f46ec1647447a9282fd24db93ae797cf9d8f8ebef07f0e10c70ca41af6b9a43
 
-  case ${DB_TYPE} in
-    "pgsql")
-      [ -f "${JAR_LIB_DIR}/postgresql-9.4.1212.jar"  ] || wget https://jdbc.postgresql.org/download/postgresql-9.4.1212.jar
-      ;;
-    "mysql")
-      [ -f "${JAR_LIB_DIR}/mysql-connector-java-5.1.40-bin.jar"  ] || wget http://cdn.mysql.com//Downloads/Connector-J/mysql-connector-java-5.1.40.tar.gz
-      tar xf mysql-connector-java-5.1.40.tar.gz; cp mysql-connector-java-5.1.40/mysql-connector-java-5.1.40-bin.jar mysql-connector-java-5.1.40-bin.jar
-      ;;
-    "sqlite")
-      [ -f "${JAR_LIB_DIR}/sqlite-jdbc-3.15.1.jar"  ] || wget https://bitbucket.org/xerial/sqlite-jdbc/downloads/sqlite-jdbc-3.15.1.jar
-      ;;
-  esac
-)
+case ${DB_TYPE} in
+  "pgsql")
+    fetch_jar postgresql-9.4.1212.jar \
+      "${MAVEN_CENTRAL}/org/postgresql/postgresql/9.4.1212/postgresql-9.4.1212.jar" \
+      0cb2a158be31acf218e0a4e18c8f3dbac68a3bc34806468773fc44094b0c365d
+    ;;
+  "mysql")
+    # 以前の版が tarball から取り出していた mysql-connector-java-5.1.40-bin.jar とは
+    # 中身が異なるため、同じ名前を使わない
+    fetch_jar mysql-connector-java-5.1.40.jar \
+      "${MAVEN_CENTRAL}/mysql/mysql-connector-java/5.1.40/mysql-connector-java-5.1.40.jar" \
+      27a80bf2e36d9d08d1be93f70d3124633a6952fe3b95833306905dcba6bfe96d
+    ;;
+  "sqlite")
+    fetch_jar sqlite-jdbc-3.15.1.jar \
+      "${MAVEN_CENTRAL}/org/xerial/sqlite-jdbc/3.15.1/sqlite-jdbc-3.15.1.jar" \
+      be3f7bdf260a0ca1c14d56c1b726a600dd8f7cd3dce9ee41a7ed42c0d1dc97b8
+    ;;
+esac
 
 
 # ER図生成
