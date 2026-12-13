@@ -34,7 +34,6 @@ The following database types are supported. The script downloads the JDBC driver
 
 - pgsql (PostgreSQL)
 - mysql (MySQL)
-- sqlite (SQLite)
 
 Other database types of SchemaSpy can be used if you put the JDBC driver jar into `~/local/lib` yourself.
 For details, refer to [this page](http://schemaspy.sourceforge.net/).

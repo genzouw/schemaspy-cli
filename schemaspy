@@ -15,7 +15,6 @@ function usage
   echo "* DB_TYPE"
   echo "  - mysql"
   echo "  - pgsql"
-  echo "  - sqlite"
   echo "  - ..."
   exit 1
 }
