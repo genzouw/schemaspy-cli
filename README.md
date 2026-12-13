@@ -6,13 +6,14 @@ _Please contact me anytime if you have a problem or request! My information is p
 
 # Install
 
-You only download this script, and place in a directory that In $PATH.
+Clone this repository, and add the cloned directory to `$PATH`.
 
-```bash:ex
-cd ~/local/src
-git clone git@github.com:genzouw/schemaspy-cli.git
-export PATH="$PATH:~/local/src/schemaspy"
+```bash
+git clone https://github.com/genzouw/schemaspy-cli.git ~/local/src/schemaspy-cli
+export PATH="$PATH:$HOME/local/src/schemaspy-cli"
 ```
+
+Add the `export` line to your shell profile (e.g. `~/.bashrc`) to keep it in new shells.
 
 # Required
 
@@ -29,13 +30,14 @@ schemaspy [-h DB_HOST] [-u DB_USER] [-p DB_PASSWORD] -t DB_TYPE -d DB_NAME
 
 ## DB_TYPE
 
-You can use follow database type.
+The following database types are supported. The script downloads the JDBC driver into `~/local/lib` automatically.
 
-- psql
-- mysql
-- .. and so on.
+- pgsql (PostgreSQL)
+- mysql (MySQL)
+- sqlite (SQLite)
 
-You want to know detail, refer [this page](http://schemaspy.sourceforge.net/)
+Other database types of SchemaSpy can be used if you put the JDBC driver jar into `~/local/lib` yourself.
+For details, refer to [this page](http://schemaspy.sourceforge.net/).
 
 ## License
 
