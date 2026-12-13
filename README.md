@@ -32,7 +32,7 @@ schemaspy [-h DB_HOST] [-u DB_USER] [-p DB_PASSWORD] -t DB_TYPE -d DB_NAME
 
 The following database types are supported.
 The script tries to download SchemaSpy and the JDBC driver into `~/local/lib` when they are missing.
-If the download fails, put the jar files into `~/local/lib` yourself (`schemaSpy_5.0.0.jar` and, for pgsql, `postgresql-9.4.1212.jar`).
+If the download fails, put the files into `~/local/lib` yourself: `schemaSpy_5.0.0.jar`, plus `postgresql-9.4.1212.jar` for pgsql, or both `mysql-connector-java-5.1.40-bin.jar` and `mysql-connector-java-5.1.40.tar.gz` for mysql.
 
 - pgsql (PostgreSQL)
 - mysql (MySQL)
