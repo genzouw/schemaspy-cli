@@ -37,7 +37,8 @@ If the download fails, put the jar files into `~/local/lib` yourself (`schemaSpy
 - pgsql (PostgreSQL)
 - mysql (MySQL)
 
-Other database types of SchemaSpy can be used if you put the JDBC driver jar into `~/local/lib` yourself.
+Other database types of SchemaSpy may work if you put the JDBC driver jar into `~/local/lib` yourself.
+Note that the script always passes `-s public` and has no option for the port.
 For details, refer to [this page](http://schemaspy.sourceforge.net/).
 
 ## License
