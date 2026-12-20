@@ -108,6 +108,14 @@ if [ -z ${DB_TYPE} ] || [ -z ${DB_HOST} ] || [ -z ${DB_USER} ] || [ -z ${DB_NAME
 fi
 
 
+# SchemaSpy 5.0.0 の sqlite 定義は driver=SQLite.JDBCDriver を指定するが、
+# xerial の sqlite-jdbc のドライバは org.sqlite.JDBC なので接続できない。
+# jar や一時ファイルを取得する前に、非対応として止める。
+if [ "${DB_TYPE}" = "sqlite" ]; then
+  echo "-t sqlite は非対応です（SchemaSpy 5.0.0 の定義が指すドライバのクラスと sqlite-jdbc が一致せず、接続できません）" >&2
+  exit 1
+fi
+
 # 関連ライブラリの有無をチェックし、必要ならインストールします
 (which yum > /dev/null) && (
   (which java > /dev/null) || sudo yum install -y java-1.8.0-openjdk-devel
@@ -134,11 +142,6 @@ case ${DB_TYPE} in
     fetch_jar mysql-connector-java-5.1.40.jar \
       "${MAVEN_CENTRAL}/mysql/mysql-connector-java/5.1.40/mysql-connector-java-5.1.40.jar" \
       27a80bf2e36d9d08d1be93f70d3124633a6952fe3b95833306905dcba6bfe96d
-    ;;
-  "sqlite")
-    fetch_jar sqlite-jdbc-3.15.1.jar \
-      "${MAVEN_CENTRAL}/org/xerial/sqlite-jdbc/3.15.1/sqlite-jdbc-3.15.1.jar" \
-      be3f7bdf260a0ca1c14d56c1b726a600dd8f7cd3dce9ee41a7ed42c0d1dc97b8
     ;;
 esac
 

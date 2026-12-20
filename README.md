@@ -38,6 +38,7 @@ If the download fails, put the files into `~/local/lib` yourself: `schemaSpy_5.0
 - mysql (MySQL)
 
 Other database types of SchemaSpy may work if you put the JDBC driver jar into `~/local/lib` yourself.
+`-t sqlite` is not supported: the driver class named in SchemaSpy 5.0.0's definition (`SQLite.JDBCDriver`) does not exist in sqlite-jdbc (`org.sqlite.JDBC`), so the script exits with a non-zero status.
 Note that the script always passes `-s public` and has no option for the port.
 For details, refer to [this page](http://schemaspy.sourceforge.net/).
 
