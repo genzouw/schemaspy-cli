@@ -149,7 +149,15 @@ esac
 # ER図生成
 [ ! -d "./${DB_NAME}" ] && mkdir -p "./${DB_NAME}"
 
-JAR_LIB_PATH=${JAR_LIB_PATH:-$(ls ${JAR_LIB_DIR}/*.jar| grep -v schemaSpy| xargs echo| sed "s/ /:/g")}
+if [ -z "${JAR_LIB_PATH:-}" ]; then
+  JAR_LIB_PATH=""
+  for jar in "${JAR_LIB_DIR}"/*.jar; do
+    case "${jar##*/}" in
+      *schemaSpy*) continue ;;
+    esac
+    JAR_LIB_PATH="${JAR_LIB_PATH:+${JAR_LIB_PATH}:}${jar}"
+  done
+fi
 echo ${JAR_LIB_PATH}
 # -hq           :ハイクオリティモード。出力結果がきれいになる！
 # -noimplied    :「外部キーがない既存テーブル間の関連を推測し、ER図に反映してくれる」機能をOFFにする
